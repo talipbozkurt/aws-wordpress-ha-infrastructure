@@ -1,5 +1,5 @@
 # VPC A Security Groups
-# Zincir: internet → nlb_sg → ec2_sg → rds_sg / nfs_sg
+# Chain: internet → nlb_sg → ec2_sg → rds_sg / nfs_sg
 resource "aws_security_group" "nlb_sg" {
   name   = "NLBSecGroup"
   vpc_id = aws_vpc.vpc_a.id
@@ -25,8 +25,8 @@ resource "aws_security_group" "ec2_sg" {
   name   = "Ec2SecGroup"
   vpc_id = aws_vpc.vpc_a.id
 
-  # HTTP yalnızca yük dengeleyiciden ve peering üzerinden VPC B'den gelir.
-  # SSH portu yok; bağlanmak için Session Manager kullanılır.
+  # HTTP is accepted only from the load balancer and from VPC B over peering.
+  # There is no SSH port; use Session Manager to connect.
   ingress {
     from_port       = 80
     to_port         = 80

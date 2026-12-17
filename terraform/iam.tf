@@ -1,6 +1,6 @@
-# ─── EC2 rolü ─────────────────────────────────────────────────────────────────
-# SSH portu açmadan Session Manager ile bağlanmak, logları CloudWatch'a göndermek
-# ve veritabanı şifresini Parameter Store'dan okumak için.
+# ─── EC2 role ─────────────────────────────────────────────────────────────────
+# Lets the instances accept Session Manager connections without an open SSH port,
+# send logs to CloudWatch and read the database password from Parameter Store.
 data "aws_iam_policy_document" "ec2_assume" {
   statement {
     actions = ["sts:AssumeRole"]
@@ -45,7 +45,7 @@ resource "aws_iam_instance_profile" "wordpress" {
   role        = aws_iam_role.wordpress.name
 }
 
-# Şifre user_data içine yazılmaz; sunucu açılışta buradan okur.
+# The password is not written to user_data; the instance reads it from here at boot.
 resource "aws_ssm_parameter" "db_password" {
   name  = "/wordpress/db_password"
   type  = "SecureString"

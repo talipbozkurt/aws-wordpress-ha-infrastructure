@@ -25,7 +25,7 @@ resource "aws_lb_target_group" "tg" {
 
   health_check {
     protocol            = "HTTP"
-    path                = "/wp-includes/images/blank.gif" # veritabanına dokunmayan statik dosya
+    path                = "/wp-includes/images/blank.gif" # static file that does not touch the database
     port                = "traffic-port"
     healthy_threshold   = 3
     unhealthy_threshold = 3

@@ -1,14 +1,14 @@
 #!/bin/bash
-# Auto Scaling sunucularının açılış betiği (Amazon Linux 2023).
-# Terraform templatefile ile doldurulur: $${...} biçimindeki değerler oradan gelir.
+# Boot script for the Auto Scaling instances (Amazon Linux 2023).
+# Filled in by Terraform templatefile: $${...} values come from there.
 set -euxo pipefail
 
 dnf install -y tar openssl httpd php php-mysqlnd php-gd php-xml php-mbstring \
   amazon-efs-utils amazon-cloudwatch-agent
 
-# ─── Paylaşımlı depolama ──────────────────────────────────────────────────────
+# ─── Shared storage ──────────────────────────────────────────────────────
 echo "${efs_id}:/ /var/www/html efs _netdev,tls 0 0" >> /etc/fstab
-# EFS DNS kaydının yayılması birkaç dakika sürebilir.
+# The EFS DNS record can take a few minutes to propagate.
 for i in $(seq 1 30); do
   mount /var/www/html && break
   sleep 10
@@ -16,14 +16,14 @@ done
 mountpoint -q /var/www/html
 
 # ─── WordPress ────────────────────────────────────────────────────────────────
-# Dosyalar EFS'te ortak olduğu için kurulumu yalnızca ilk sunucu yapar.
+# The files are shared on EFS, so only the first instance runs the installation.
 exec 9> /var/www/html/.install.lock
 flock 9
 
 if [ ! -f /var/www/html/wp-config.php ]; then
   curl -fsSL https://wordpress.org/latest.tar.gz | tar -xz --strip-components=1 -C /var/www/html
 
-  set +x # şifre loglara yazılmasın
+  set +x # keep the password out of the logs
   DB_PASSWORD=$(aws ssm get-parameter --region "${region}" --name "${db_password_param}" \
     --with-decryption --query Parameter.Value --output text)
 
@@ -49,13 +49,13 @@ if [ ! -f /var/www/html/wp-config.php ]; then
 
   chown -R apache:apache /var/www/html
   chmod 640 /var/www/html/wp-config.tmp
-  # En son adım: kurulum yarıda kalırsa sonraki sunucu baştan dener.
+  # Last step: if the installation stops halfway, the next instance starts it again.
   mv /var/www/html/wp-config.tmp /var/www/html/wp-config.php
 fi
 
 flock -u 9
 
-# ─── Loglar ───────────────────────────────────────────────────────────────────
+# ─── Logs ───────────────────────────────────────────────────────────────────
 cat > /opt/aws/amazon-cloudwatch-agent/etc/wordpress.json <<'JSON'
 {
   "logs": {

@@ -9,7 +9,7 @@ resource "aws_launch_template" "lt" {
     name = aws_iam_instance_profile.wordpress.name
   }
 
-  # Yalnızca IMDSv2
+  # IMDSv2 only
   metadata_options {
     http_endpoint = "enabled"
     http_tokens   = "required"
@@ -42,7 +42,7 @@ resource "aws_autoscaling_group" "asg" {
     aws_subnet.private_a_2.id
   ]
 
-  # Sunucular yük dengeleyiciye buradan bağlanır.
+  # This attaches the instances to the load balancer.
   target_group_arns         = [aws_lb_target_group.tg.arn]
   health_check_type         = "ELB"
   health_check_grace_period = 600
@@ -52,7 +52,7 @@ resource "aws_autoscaling_group" "asg" {
     version = aws_launch_template.lt.latest_version
   }
 
-  # Açılış betiği internete, EFS'e ve şifreye ihtiyaç duyar.
+  # The boot script needs internet access, EFS and the password.
   depends_on = [
     aws_efs_mount_target.mt,
     aws_efs_mount_target.mt_2,
@@ -64,7 +64,7 @@ resource "aws_autoscaling_group" "asg" {
   ]
 }
 
-# CPU ortalaması %60'ı aşınca sunucu ekler, düşünce azaltır.
+# Adds instances when average CPU goes above 60% and removes them when it drops.
 resource "aws_autoscaling_policy" "cpu" {
   name                   = "wordpress-cpu-60"
   autoscaling_group_name = aws_autoscaling_group.asg.name

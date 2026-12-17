@@ -6,7 +6,7 @@ resource "aws_efs_file_system" "efs" {
   }
 }
 
-# Her AZ'deki sunucular kendi AZ'lerindeki bağlantı noktasını kullanır.
+# Instances in each AZ use the mount target in their own AZ.
 resource "aws_efs_mount_target" "mt" {
   file_system_id  = aws_efs_file_system.efs.id
   subnet_id       = aws_subnet.private_a_1.id

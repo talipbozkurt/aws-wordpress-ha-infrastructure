@@ -9,7 +9,7 @@ variable "db_pass" {
   type        = string
   sensitive   = true
 
-  # RDS'in kabul etmediği ve wp-config.php içinde sorun çıkaran karakterler dışarıda bırakılır.
+  # Excludes characters that RDS rejects or that cause problems in wp-config.php.
   validation {
     condition     = can(regex("^[A-Za-z0-9_!#%+=.-]{8,41}$", var.db_pass))
     error_message = "db_pass must be 8-41 characters long and use only letters, digits and _ ! # % + = . -"

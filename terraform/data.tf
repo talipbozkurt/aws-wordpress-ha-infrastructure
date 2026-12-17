@@ -1,4 +1,4 @@
-# scripts/wordpress.sh dnf kullandığı için Amazon Linux 2023 gerekir.
+# Amazon Linux 2023 is required because scripts/wordpress.sh uses dnf.
 data "aws_ami" "amazon_linux_2023" {
   most_recent = true
   owners      = ["amazon"]

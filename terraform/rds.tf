@@ -26,6 +26,6 @@ resource "aws_db_instance" "mysql" {
   storage_encrypted       = true
   backup_retention_period = 1
 
-  # Deneme ortamı: destroy sırasında son yedek alınmaz.
+  # Test environment: no final snapshot is taken on destroy.
   skip_final_snapshot = true
 }

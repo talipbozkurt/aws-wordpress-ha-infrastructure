@@ -115,8 +115,8 @@ resource "aws_route_table_association" "public_b_2" {
 }
 
 # ─── NAT (VPC A) ──────────────────────────────────────────────────────────────
-# Özel alt ağlardaki sunucuların paket indirebilmesi için. Maliyet nedeniyle tek NAT
-# kullanılır; üretimde her AZ için bir tane gerekir.
+# Lets instances in the private subnets download packages. A single NAT gateway is used
+# to save cost; production needs one per AZ.
 resource "aws_eip" "nat" {
   domain     = "vpc"
   depends_on = [aws_internet_gateway.igw_a]
