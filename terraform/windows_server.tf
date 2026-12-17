@@ -1,4 +1,4 @@
-# ─── Windows Server 2022 (VPC B) ──────────────────────────────────────────────
+# ─── Windows Server 2022: VPC B'den siteyi denemek için istemci ──────────────────────────────────────────────
 data "aws_ami" "windows_2022" {
   most_recent = true
   owners      = ["amazon"]

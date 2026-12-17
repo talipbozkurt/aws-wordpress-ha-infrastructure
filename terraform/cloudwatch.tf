@@ -24,6 +24,7 @@ resource "aws_cloudwatch_dashboard" "wordpress_dashboard" {
           period  = 300
           stat    = "Average"
           view    = "timeSeries"
+          region  = data.aws_region.current.name
         }
       },
       {
@@ -38,6 +39,7 @@ resource "aws_cloudwatch_dashboard" "wordpress_dashboard" {
           period  = 300
           stat    = "Sum"
           view    = "timeSeries"
+          region  = data.aws_region.current.name
         }
       },
       {
@@ -48,10 +50,11 @@ resource "aws_cloudwatch_dashboard" "wordpress_dashboard" {
         height = 6
         properties = {
           title   = "RDS DB Connections"
-          metrics = [["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", "wordpress-db"]]
+          metrics = [["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", aws_db_instance.mysql.identifier]]
           period  = 300
           stat    = "Average"
           view    = "timeSeries"
+          region  = data.aws_region.current.name
         }
       },
       {
@@ -66,6 +69,7 @@ resource "aws_cloudwatch_dashboard" "wordpress_dashboard" {
           period  = 300
           stat    = "Sum"
           view    = "timeSeries"
+          region  = data.aws_region.current.name
         }
       },
       {
@@ -80,6 +84,7 @@ resource "aws_cloudwatch_dashboard" "wordpress_dashboard" {
           period  = 300
           stat    = "Average"
           view    = "timeSeries"
+          region  = data.aws_region.current.name
         }
       },
       {
@@ -90,10 +95,11 @@ resource "aws_cloudwatch_dashboard" "wordpress_dashboard" {
         height = 6
         properties = {
           title   = "RDS Free Storage Space"
-          metrics = [["AWS/RDS", "FreeStorageSpace", "DBInstanceIdentifier", "wordpress-db"]]
+          metrics = [["AWS/RDS", "FreeStorageSpace", "DBInstanceIdentifier", aws_db_instance.mysql.identifier]]
           period  = 300
           stat    = "Minimum"
           view    = "timeSeries"
+          region  = data.aws_region.current.name
         }
       }
     ]

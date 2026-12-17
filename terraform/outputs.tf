@@ -1,3 +1,7 @@
+output "wordpress_url" {
+  value = "http://${aws_lb.nlb.dns_name}"
+}
+
 output "vpc_a_id" {
   value = aws_vpc.vpc_a.id
 }
